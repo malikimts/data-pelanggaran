@@ -1,259 +1,932 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<title>Pelanggaran Siswa MTSN</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Drag & Workshop Simulator Indonesia</title>
+    <style>
+        :root {
+            --bg-dark: #05070f;
+            --panel-bg: #0d1322;
+            --card-bg: #151d30;
+            --border: #26354a;
+            --text-main: #f1f5f9;
+            --text-muted: #8899ac;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --cyan: #38bdf8;
+            --green: #22c55e;
+            --red: #ef4444;
+            --yellow: #eab308;
+            --purple: #a855f7;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+        
+        .topbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: linear-gradient(90deg, #090d16, #1e1b4b); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-badge { background: var(--accent); color: #fff; font-weight: 900; padding: 6px 12px; border-radius: 6px; font-size: 13px; letter-spacing: 1px; box-shadow: 0 0 15px rgba(37, 99, 235, 0.6); }
+        .brand h1 { font-size: 16px; font-weight: 800; }
+        .subtitle { font-size: 11px; color: var(--cyan); }
+        
+        .hud-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+        .stat-pill { background: rgba(13, 19, 34, 0.95); border: 1px solid var(--border); padding: 5px 12px; border-radius: 6px; display: flex; flex-direction: column; }
+        .stat-pill .label { font-size: 9px; color: var(--text-muted); font-weight: 700; }
+        .stat-pill .val { font-size: 13px; font-weight: 800; }
+        .val.money { color: var(--green); } .val.time { color: var(--yellow); } .val.spec { color: var(--cyan); }
 
-<style>
-body {
-  font-family: Arial;
-  background: linear-gradient(135deg, #1faa59, #76ff7a);
-  padding: 20px;
-  margin: 0;
-}
+        .workspace { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; padding: 12px; max-width: 1700px; margin: 0 auto; }
+        @media (max-width: 1200px) { .workspace { grid-template-columns: 1fr; } }
 
-.container {
-  max-width: 1000px;
-  margin: auto;
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-  animation: fadeIn 0.6s ease;
-}
+        .track-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .race-controls-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--card-bg); padding: 10px; border-radius: 8px; border: 1px solid var(--border); }
+        .opponent-selector { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .ctrl-label { font-size: 11px; font-weight: 800; color: var(--text-muted); }
+        .opp-buttons { display: flex; gap: 4px; flex-wrap: wrap; }
+        .opp-btn { background: #090d16; color: var(--text-muted); border: 1px solid var(--border); padding: 5px 9px; font-size: 11px; font-weight: 700; border-radius: 5px; cursor: pointer; transition: 0.15s; }
+        .opp-btn:hover { border-color: var(--cyan); color: #fff; }
+        .opp-btn.active { background: var(--cyan); color: #090d16; border-color: var(--cyan); }
 
-/* HEADER FIX */
-.header {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-}
+        .race-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .box-select { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; background: #090d16; padding: 5px 10px; border-radius: 5px; border: 1px solid var(--border); }
+        .box-select select { background: transparent; color: var(--green); border: none; font-weight: 800; font-size: 11px; outline: none; }
+        .box-select select option { background: #090d16; }
 
-.logo {
-  position: absolute;
-  left: 0;
-  display: flex;
-  gap: 8px;
-}
+        button { cursor: pointer; user-select: none; }
+        .btn-primary { background: var(--accent); color: #fff; border: none; padding: 8px 14px; font-size: 12px; font-weight: 800; border-radius: 6px; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-secondary { background: #1e293b; color: #fff; border: 1px solid var(--border); padding: 8px 12px; font-size: 11px; font-weight: 700; border-radius: 6px; }
+        .btn-warning { background: #d97706; color: #fff; border: none; padding: 8px 12px; font-size: 12px; font-weight: 800; border-radius: 6px; }
+        .btn-danger { background: var(--red); color: #fff; border: none; padding: 8px 12px; font-size: 12px; font-weight: 800; border-radius: 6px; }
 
-.logo img {
-  width: 45px;
-  height: 45px;
-  object-fit: contain;
-}
+        .canvas-wrapper { position: relative; width: 100%; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #020408; }
+        #gameCanvas { width: 100%; height: auto; display: block; }
+        
+        .start-tree { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(13, 19, 34, 0.92); border: 2px solid #334155; padding: 6px 12px; border-radius: 8px; display: flex; gap: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.8); }
+        .bulb { width: 16px; height: 16px; border-radius: 50%; background: #1e293b; border: 1px solid #475569; }
+        .bulb.pre.on { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+        .bulb.amber.on { background: #facc15; box-shadow: 0 0 12px #facc15; }
+        .bulb.green.on { background: #22c55e; box-shadow: 0 0 15px #22c55e; }
+        .bulb.red.on { background: #ef4444; box-shadow: 0 0 15px #ef4444; }
 
-h1 {
-  margin: 0;
-  text-align: center;
-}
+        .race-status-banner { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(5, 7, 15, 0.9); border: 1px solid var(--border); padding: 5px 14px; border-radius: 20px; font-size: 11px; color: #e2e8f0; pointer-events: none; white-space: nowrap; }
 
-.slogan {
-  text-align: center;
-  font-style: italic;
-  color: #2e7d32;
-  margin-top: 10px;
-}
+        .cockpit { display: flex; flex-direction: column; gap: 8px; }
+        .gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .gauge-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+        .g-title { font-size: 9px; font-weight: 800; color: var(--text-muted); }
+        .g-value { font-size: 18px; font-weight: 900; margin: 2px 0; font-variant-numeric: tabular-nums; }
+        .g-value.speed { color: var(--cyan); } .g-value.temp { color: var(--green); }
+        .g-gear { font-size: 24px; font-weight: 900; color: var(--cyan); line-height: 1; }
+        .g-sub { font-size: 9px; color: var(--text-muted); }
+        .rpm-bar-bg { width: 100%; height: 5px; background: #090d16; border-radius: 3px; overflow: hidden; margin: 3px 0; }
+        .rpm-bar-fill { height: 100%; width: 10%; background: linear-gradient(90deg, #22c55e, #eab308, #ef4444); transition: width 0.04s linear; }
 
-input, select {
-  padding: 10px;
-  margin: 5px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-}
+        .driver-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .pedal-btn, .shift-btn { padding: 10px 6px; border-radius: 6px; border: 1px solid var(--border); background: #1e293b; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .pedal-btn span, .shift-btn span { font-size: 11px; font-weight: 800; }
+        .pedal-btn small, .shift-btn small { font-size: 9px; color: var(--text-muted); }
+        .pedal-btn.gas.active { background: #15803d; border-color: #22c55e; }
+        .pedal-btn.brake.active { background: #b91c1c; border-color: #ef4444; }
+        .pedal-btn.wheelie.active { background: #0369a1; border-color: #38bdf8; }
+        .shift-btn.up { background: #1e3a8a; border-color: #3b82f6; }
+        .shift-btn.down { background: #312e81; border-color: #6366f1; }
 
-button {
-  padding: 10px 15px;
-  border: none;
-  background: #1faa59;
-  color: white;
-  border-radius: 8px;
-  cursor: pointer;
-}
+        .workshop-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 75px); overflow-y: auto; }
+        .ws-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+        .ws-tab { background: #090d16; color: var(--text-muted); border: 1px solid var(--border); padding: 7px 2px; font-size: 9px; font-weight: 700; border-radius: 5px; text-align: center; }
+        .ws-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-button:hover {
-  background: #0f8a3c;
-}
+        .mech-audit { background: #090d16; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; font-size: 11px; }
+        .audit-title { font-weight: 800; font-size: 9px; color: var(--text-muted); margin-bottom: 2px; }
+        #audit-list { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+        #audit-list li.ok { color: var(--green); }
+        #audit-list li.warn { color: var(--yellow); }
+        #audit-list li.err { color: var(--red); font-weight: 700; }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
-}
+        .ws-content { display: none; flex-direction: column; gap: 8px; }
+        .ws-content.active { display: flex; }
+        .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+        .card h3 { font-size: 12px; color: var(--cyan); margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+        .card h3 span.price-tag { font-size: 10px; color: var(--green); background: #090d16; padding: 2px 6px; border-radius: 4px; }
+        
+        .form-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
+        .form-row label { font-size: 10px; color: #cbd5e1; display: flex; justify-content: space-between; }
+        .form-row label b { color: var(--cyan); }
+        .form-row select { background: #090d16; color: #fff; border: 1px solid var(--border); padding: 5px 8px; border-radius: 5px; font-size: 11px; }
+        input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
 
-th {
-  background: #1faa59;
-  color: white;
-}
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 5px; background: #090d16; padding: 6px; border-radius: 6px; border: 1px solid var(--border); }
+        .calc-item { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .calc-item span { font-size: 8px; color: var(--text-muted); }
+        .calc-item b { font-size: 10px; color: #fff; }
 
-th, td {
-  padding: 10px;
-  border: 1px solid #ddd;
-}
-
-tr:hover {
-  background: #f1f1f1;
-}
-
-.danger {
-  background: #ffdddd;
-  color: red;
-  font-weight: bold;
-}
-
-.total-box {
-  margin-top: 10px;
-  font-weight: bold;
-}
-
-@keyframes fadeIn {
-  from {opacity:0;}
-  to {opacity:1;}
-}
-</style>
+        #dynoCanvas { width: 100%; background: #020408; border: 1px solid var(--border); border-radius: 6px; }
+    </style>
 </head>
-
 <body>
 
-<div class="container">
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">ULTIMATE DRAG</div>
+      <div>
+        <h1>SIMULATOR BENGKEL & BALAP MALAM INDONESIA</h1>
+        <p class="subtitle">Full Detail Parts • 2.5D Sinematik • Dyno Master • Auto-Save</p>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat-pill"><span class="label">KAS BENGKEL</span><span class="val money" id="ui-money">Rp 30.000.000</span></div>
+      <div class="stat-pill"><span class="label">REKOR TERCEPAT</span><span class="val time" id="ui-best-et">--.--- dtk</span></div>
+      <div class="stat-pill"><span class="label">KAPASITAS SILINDER</span><span class="val spec" id="ui-cc">150.0 cc</span></div>
+      <div class="stat-pill"><span class="label">RASIO KOMPRESI</span><span class="val spec" id="ui-cr">12.0 : 1</span></div>
+    </div>
+  </header>
 
-<!-- HEADER BARU -->
-<div class="header">
-  <div class="logo">
-    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Logo_Kementerian_Agama.svg/512px-Logo_Kementerian_Agama.svg.jpg">
-    <img src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Logo_OSIS.jpg">
-  </div>
+  <main class="workspace">
+    <section class="track-panel">
+      <div class="race-controls-top">
+        <div class="opponent-selector">
+          <span class="ctrl-label">LAWAN LIAR:</span>
+          <div class="opp-buttons" id="opp-buttons">
+            <button class="opp-btn active" data-opp="0">1. Satria FU Standar</button>
+            <button class="opp-btn" data-opp="1">2. Bebek 130cc TU</button>
+            <button class="opp-btn" data-opp="2">3. Ninja 150 RR 2T</button>
+            <button class="opp-btn" data-opp="3">4. Herex Tiger Trondol</button>
+            <button class="opp-btn" data-opp="4">5. Sport Fairing R25</button>
+            <button class="opp-btn" data-opp="5">6. Monster FFA 450cc</button>
+          </div>
+        </div>
+        <div class="race-actions">
+          <div class="box-select">
+            <span>TREK:</span>
+            <select id="sel-track-len">
+              <option value="201">201 Meter (Pendek)</option>
+              <option value="402">402 Meter (Standar)</option>
+              <option value="500" selected>500 Meter (Liaran)</option>
+              <option value="800">800 Meter (Panjang)</option>
+              <option value="1200">1200 Meter (Full Nafas)</option>
+            </select>
+          </div>
+          <div class="box-select">
+            <span>TARUHAN:</span>
+            <select id="bet-amount">
+              <option value="1000000">Rp 1 Juta</option>
+              <option value="3000000" selected>Rp 3 Juta</option>
+              <option value="10000000">Rp 10 Juta</option>
+              <option value="25000000">Rp 25 Juta</option>
+            </select>
+          </div>
+          <button id="btn-audio" class="btn-secondary">🔊 AUDIO: ON</button>
+          <button id="btn-solo-test" class="btn-warning" title="Uji coba settingan motor sendirian di jalan lurus">🛠️ SETTING JALAN</button>
+          <button id="btn-start-race" class="btn-primary">🏁 MULAI BALAP</button>
+          <button id="btn-reset-race" class="btn-danger" style="display:none;">↺ BATAL</button>
+        </div>
+      </div>
 
-  <h1>Pelanggaran Siswa MTSN Kota Madiun</h1>
-</div>
+      <div class="canvas-wrapper">
+        <canvas id="gameCanvas" width="960" height="380"></canvas>
+        <div class="start-tree" id="start-tree" style="display:none;">
+          <div class="bulb pre" id="bulb-pre"></div>
+          <div class="bulb amber" id="bulb-1"></div>
+          <div class="bulb amber" id="bulb-2"></div>
+          <div class="bulb amber" id="bulb-3"></div>
+          <div class="bulb green" id="bulb-go"></div>
+          <div class="bulb red" id="bulb-foul"></div>
+        </div>
+        <div class="race-status-banner" id="race-banner">
+          OPREK MOTOR DI BENGKEL KANAN, LALU KLIK <b>MULAI BALAP</b> ATAU <b>SETTING JALAN</b>
+        </div>
+      </div>
 
-<div class="slogan">
-  "Disiplin hari ini, sukses di masa depan. Jangan melanggar aturan!"
-</div>
+      <div class="cockpit">
+        <div class="gauges">
+          <div class="gauge-box">
+            <div class="g-title">PUTARAN MESIN</div>
+            <div class="g-value" id="tel-rpm">1.500</div>
+            <div class="rpm-bar-bg"><div class="rpm-bar-fill" id="tel-rpm-bar"></div></div>
+            <div class="g-sub" id="tel-limiter">Limiter: 13.000 RPM</div>
+          </div>
+          <div class="gauge-box">
+            <div class="g-title">KECEPATAN</div>
+            <div class="g-value speed" id="tel-speed">0.0 <small>km/j</small></div>
+            <div class="g-sub" id="tel-dist">Jarak: 0.0 / 500.0 m</div>
+          </div>
+          <div class="gauge-box gear-box">
+            <div class="g-title">TRANSMISI</div>
+            <div class="g-gear" id="tel-gear">N</div>
+            <div class="g-sub" id="tel-slip">Suhu Ban: 32°C</div>
+          </div>
+          <div class="gauge-box">
+            <div class="g-title">SUHU & AFR</div>
+            <div class="g-value temp" id="tel-temp">78°C</div>
+            <div class="g-sub" id="tel-afr">AFR: 12.8 | Fail: 0%</div>
+          </div>
+        </div>
 
-<!-- PILIH KAMPUS -->
-<select id="kampus">
-  <option value="kampus1">Kampus 1</option>
-  <option value="kampus3">Kampus 3</option>
-</select>
+        <div class="driver-controls">
+          <div class="ctrl-group">
+            <button type="button" class="pedal-btn gas" id="ctrl-gas">
+              <span>GAS [ W ]</span>
+              <small id="gas-state">0%</small>
+            </button>
+          </div>
+          <div class="ctrl-group">
+            <button type="button" class="pedal-btn brake" id="ctrl-brake">
+              <span>REM [ S ]</span>
+              <small id="brake-state">Lepas</small>
+            </button>
+          </div>
+          <div class="ctrl-group">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; height:100%;">
+              <button type="button" class="shift-btn down" id="ctrl-shift-down">
+                <span>[ Q ]</span>
+                <small>Turun</small>
+              </button>
+              <button type="button" class="shift-btn up" id="ctrl-shift-up">
+                <span>[ E ]</span>
+                <small>Naik</small>
+              </button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <button type="button" class="pedal-btn wheelie" id="ctrl-wheelie">
+              <span>JENGAT [ SPASI ]</span>
+              <small>Tahan Depan</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<br>
+    <section class="workshop-panel">
+      <nav class="ws-tabs" id="ws-tabs">
+        <button class="ws-tab active" data-tab="tab-engine">1. Mesin & Basis</button>
+        <button class="ws-tab" data-tab="tab-head">2. Head & Klep</button>
+        <button class="ws-tab" data-tab="tab-carb">3. Injeksi & BBM</button>
+        <button class="ws-tab" data-tab="tab-ecu">4. ECU & Knalpot</button>
+        <button class="ws-tab" data-tab="tab-dyno">5. Dyno Test</button>
+        <button class="ws-tab" data-tab="tab-harian">6. Setel Jalan</button>
+      </nav>
 
-<input type="text" id="nama" placeholder="Nama">
-<input type="text" id="kelas" placeholder="kelas">
-<input type="text" id="pelanggaran" placeholder="Pelanggaran">
-<button onclick="tambahData()">Tambah</button>
+      <div class="mech-audit" id="mech-audit">
+        <div class="audit-title">DIAGNOSA MEKANIK BENGKEL:</div>
+        <ul id="audit-list">
+          <li class="ok">✓ Spesifikasi mesin siap turun lintasan malam.</li>
+        </ul>
+      </div>
 
-<br>
+      <div class="ws-content active" id="tab-engine">
+        <div class="card">
+          <h3>Basis Kendaraan & Rangka <span class="price-tag" id="price-engine">Rp 0</span></h3>
+          <div class="form-row">
+            <label>Pilih Basis Motor</label>
+            <select id="cfg-bike">
+              <option value="satria">Suzuki Satria FU 150 (147cc, 105kg)</option>
+              <option value="bebek130">Bebek 130cc Tune Up (130cc, 92kg)</option>
+              <option value="gsx">Suzuki GSX-R150 (147cc, 131kg)</option>
+              <option value="r15">Yamaha R15 V4 VVA (155cc, 142kg)</option>
+              <option value="r25">Yamaha R25 2-Cylinder (249cc, 166kg)</option>
+              <option value="cbr">Honda CBR250RR (249cc, 168kg)</option>
+              <option value="ninja2t">Kawasaki Ninja 150 RR 2T (149cc, 134kg)</option>
+              <option value="herex">GL Herex Trondol (230cc, 112kg)</option>
+              <option value="ffa" selected>Monster FFA Open 450cc (450cc, 98kg)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Model Bodi & Rangka</label>
+            <select id="cfg-body">
+              <option value="std">Standar Pabrik</option>
+              <option value="carbon">Carbon Fiber Fairing (-8 kg)</option>
+              <option value="trondol">Trondol / Sayap Tipis (-16 kg)</option>
+              <option value="rebah" selected>Rangka Rebah Super Lightweight (-25 kg)</option>
+            </select>
+          </div>
+        </div>
 
-<input type="text" id="search" placeholder="🔍 Cari nama..." onkeyup="filterData()">
+        <div class="card">
+          <h3>Bore-Up & Stroke-Up Jeroan <span class="price-tag" id="price-bore">Rp 0</span></h3>
+          <div class="form-row">
+            <label>Diameter Piston / Bore: <b id="lbl-bore">72.0 mm</b></label>
+            <input type="range" id="cfg-bore" min="55.0" max="88.0" step="0.5" value="72.0">
+          </div>
+          <div class="form-row">
+            <label>Langkah Kruk As / Stroke: <b id="lbl-stroke">55.0 mm</b></label>
+            <input type="range" id="cfg-stroke" min="38.0" max="78.0" step="0.5" value="55.0">
+          </div>
+          <div class="calc-grid">
+            <div class="calc-item"><span>Kapasitas Silinder</span><b id="calc-cc">223.7 cc</b></div>
+            <div class="calc-item"><span>Rasio Kompresi</span><b id="calc-cr">12.5 : 1</b></div>
+            <div class="calc-item"><span>Bobot Total</span><b id="calc-weight">98 kg</b></div>
+            <div class="calc-item"><span>Tipe Mesin</span><b id="calc-type">Open FFA</b></div>
+          </div>
+        </div>
+      </div>
 
-<div class="total-box" id="total"></div>
+      <div class="ws-content" id="tab-head">
+        <div class="card">
+          <h3>Cylinder Head, Klep & Noken As <span class="price-tag" id="price-head">Rp 0</span></h3>
+          <div class="form-row">
+            <label>Porting Polish & Ukuran Klep</label>
+            <select id="cfg-valve">
+              <option value="0">Standar Pabrik</option>
+              <option value="1">Porting CNC Flow + Big Valve</option>
+              <option value="2" selected>Extreme Racing Titanium Pro Series</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Durasi Noken As (Camshaft)</label>
+            <select id="cfg-cam">
+              <option value="240">Harian 240°</option>
+              <option value="272">Semi Kompetisi 272°</option>
+              <option value="305" selected>Open Drag Competition 305°</option>
+            </select>
+          </div>
+        </div>
+      </div>
 
-<table>
-<thead>
-<tr>
-<th>Nama</th>
-<th>Kelas</th>
-<th>Pelanggaran</th>
-<th>Total</th>
-</tr>
-</thead>
-<tbody id="tabel"></tbody>
-</table>
+      <div class="ws-content" id="tab-carb">
+        <div class="card">
+          <h3>Sistem Bahan Bakar & Injeksi <span class="price-tag" id="price-fuel">Rp 0</span></h3>
+          <div class="form-row">
+            <label>Jenis Bahan Bakar Utama</label>
+            <select id="cfg-fuel">
+              <option value="pertalite">Pertalite RON 90</option>
+              <option value="turbo">Pertamax Turbo RON 98</option>
+              <option value="bensol">Bensol Avgas 100LL</option>
+              <option value="methanol" selected>Methanol Racing VP M1 (Maksimal)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Karburator / Throttle Body Size</label>
+            <select id="cfg-carb-size">
+              <option value="28">PE 28mm / TB 32mm</option>
+              <option value="38">PWK 38mm / TB 42mm</option>
+              <option value="46" selected>PWK Airstrike 46mm / TB 50mm</option>
+            </select>
+          </div>
+        </div>
+      </div>
 
+      <div class="ws-content" id="tab-ecu">
+        <div class="card">
+          <h3>ECU Programmable, Knalpot & Kaki-Kaki <span class="price-tag" id="price-ecu">Rp 0</span></h3>
+          <div class="form-row">
+            <label>Modul ECU / CDI</label>
+            <select id="cfg-ecu">
+              <option value="std">Standar Pabrik</option>
+              <option value="brt">BRT Juken 5 Racing</option>
+              <option value="aracer" selected>Aracer RC Super2 (Max 16.500 RPM)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Model Knalpot Kompetisi</label>
+            <select id="cfg-exhaust">
+              <option value="std">Standar Bobokan</option>
+              <option value="freeflow">Freeflow Stainless Racing</option>
+              <option value="megaphone" selected>Megaphone Open Drag Exhaust</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Kompon Ban Belakang</label>
+            <select id="cfg-tire">
+              <option value="street">Ban Jalanan Biasa</option>
+              <option value="soft" selected>Soft Compound Drag Slick</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="ws-content" id="tab-dyno">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h3>Uji Mesin Dynojet 250i</h3>
+            <button id="btn-run-dyno" class="btn-primary">⚡ TES DYNO</button>
+          </div>
+          <canvas id="dynoCanvas" width="450" height="190"></canvas>
+          <div class="calc-grid" style="margin-top:6px;">
+            <div class="calc-item"><span>Tenaga Puncak</span><b id="dyno-hp">0.0 HP</b></div>
+            <div class="calc-item"><span>Torsi Puncak</span><b id="dyno-tq">0.0 Nm</b></div>
+            <div class="calc-item"><span>RPM Maks</span><b id="dyno-rpm">15.000 RPM</b></div>
+            <div class="calc-item"><span>Estimasi ET</span><b id="dyno-et">--.--- s</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ws-content" id="tab-harian">
+        <div class="card">
+          <h3>Setelan Jalan (Gratis & Bebas Oprak)</h3>
+          <div class="form-row">
+            <label>Main Jet Spuyer: <b id="lbl-mj">145</b></label>
+            <input type="range" id="cfg-mj" min="100" max="280" step="2" value="145">
+          </div>
+          <div class="form-row">
+            <label>Tekanan Ban Belakang (PSI): <b id="lbl-psi">16 PSI</b></label>
+            <input type="range" id="cfg-psi" min="10" max="30" step="1" value="16">
+          </div>
+          <div class="form-row">
+            <label>Perbandingan Final Gear: <b id="lbl-gear-ratio">3.10 (14T-43T)</b></label>
+            <input type="range" id="cfg-final-ratio" min="2.2" max="4.8" step="0.05" value="3.1">
+          </div>
+          <button id="btn-apply-parts" class="btn-primary" style="width:100%; margin-top:6px;">🛠️ PASANG & BAYAR PART MODIFIKASI</button>
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
 
 <script>
-const API = "https://script.google.com/macros/s/AKfycbyQc6z_SwyNSYCpjpTlxKY1ar7PFSy2vPkcXKTgGuXSLkw0xv02l07DSguCgRMQQPT2/exec";
+    // --- STATE UTAMA & AUTO-SAVE ---
+    let state = {
+        money: 30000000,
+        bestETs: { "201": 0, "402": 0, "500": 0, "800": 0, "1200": 0 },
+        cfg: {
+            bike: 'ffa', body: 'rebah', bore: 72.0, stroke: 55.0,
+            valve: 2, cam: 305, fuel: 'methanol', carbSize: 46,
+            ecu: 'aracer', exhaust: 'megaphone', tire: 'soft',
+            mj: 145, psi: 16, finalRatio: 3.1
+        },
+        installed: {
+            bike: 'ffa', body: 'rebah', bore: 72.0, stroke: 55.0,
+            valve: 2, cam: 305, fuel: 'methanol', carbSize: 46,
+            ecu: 'aracer', exhaust: 'megaphone', tire: 'soft'
+        }
+    };
 
+    function loadGame() {
+        const saved = localStorage.getItem('ultimate_drag_save_v3');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                if (parsed.money !== undefined) state.money = parsed.money;
+                if (parsed.bestETs) state.bestETs = parsed.bestETs;
+                if (parsed.installed) {
+                    state.installed = parsed.installed;
+                    state.cfg = JSON.parse(JSON.stringify(parsed.installed));
+                }
+            } catch(e) {}
+        }
+        syncUIFromState();
+    }
 
-let semuaData = [];
+    function saveGame() {
+        localStorage.setItem('ultimate_drag_save_v3', JSON.stringify({
+            money: state.money,
+            bestETs: state.bestETs,
+            installed: state.installed
+        }));
+        updateHUD();
+    }
 
-// KIRIM DATA
-function tambahData() {
-  let nama = document.getElementById("nama").value;
-  let kelas = document.getElementById("kelas").value;
-  let pelanggaran = document.getElementById("pelanggaran").value;
-  let kampus = document.getElementById("kampus").value;
+    function syncUIFromState() {
+        document.getElementById('cfg-bike').value = state.cfg.bike;
+        document.getElementById('cfg-body').value = state.cfg.body;
+        document.getElementById('cfg-bore').value = state.cfg.bore;
+        document.getElementById('cfg-stroke').value = state.cfg.stroke;
+        document.getElementById('cfg-valve').value = state.cfg.valve;
+        document.getElementById('cfg-cam').value = state.cfg.cam;
+        document.getElementById('cfg-fuel').value = state.cfg.fuel;
+        document.getElementById('cfg-carb-size').value = state.cfg.carbSize;
+        document.getElementById('cfg-ecu').value = state.cfg.ecu;
+        document.getElementById('cfg-exhaust').value = state.cfg.exhaust;
+        document.getElementById('cfg-tire').value = state.cfg.tire;
+        document.getElementById('cfg-mj').value = state.cfg.mj;
+        document.getElementById('cfg-psi').value = state.cfg.psi;
+        document.getElementById('cfg-final-ratio').value = state.cfg.finalRatio;
+        recalculateEngine();
+    }
 
-  if (!nama || !kelas || !pelanggaran) {
-    alert("Isi semua!");
-    return;
-  }
+    // --- KALKULASI MESIN ---
+    let engineData = { cc: 250, cr: 12.0, weight: 100, hp: 45, tq: 30, is2Stroke: false };
 
-  fetch(API, {
-    method: "POST",
-    body: JSON.stringify({ nama, kelas, pelanggaran, kampus })
-  })
-  .then(() => {
-    alert("Data masuk!");
-    ambilData();
-  });
-}
+    function recalculateEngine() {
+        state.cfg.bike = document.getElementById('cfg-bike').value;
+        state.cfg.body = document.getElementById('cfg-body').value;
+        state.cfg.bore = parseFloat(document.getElementById('cfg-bore').value);
+        state.cfg.stroke = parseFloat(document.getElementById('cfg-stroke').value);
+        state.cfg.valve = parseInt(document.getElementById('cfg-valve').value);
+        state.cfg.cam = parseInt(document.getElementById('cfg-cam').value);
+        state.cfg.fuel = document.getElementById('cfg-fuel').value;
+        state.cfg.carbSize = parseInt(document.getElementById('cfg-carb-size').value);
+        state.cfg.ecu = document.getElementById('cfg-ecu').value;
+        state.cfg.exhaust = document.getElementById('cfg-exhaust').value;
+        state.cfg.tire = document.getElementById('cfg-tire').value;
+        state.cfg.mj = parseInt(document.getElementById('cfg-mj').value);
+        state.cfg.psi = parseInt(document.getElementById('cfg-psi').value);
+        state.cfg.finalRatio = parseFloat(document.getElementById('cfg-final-ratio').value);
 
-// AMBIL DATA
-function ambilData() {
-  fetch(API)
-    .then(res => res.json())
-    .then(data => {
-      semuaData = data.slice(1);
-      tampilkanData();
+        document.getElementById('lbl-bore').innerText = state.cfg.bore.toFixed(1) + ' mm';
+        document.getElementById('lbl-stroke').innerText = state.cfg.stroke.toFixed(1) + ' mm';
+        document.getElementById('lbl-mj').innerText = state.cfg.mj;
+        document.getElementById('lbl-psi').innerText = state.cfg.psi + ' PSI';
+        document.getElementById('lbl-gear-ratio').innerText = state.cfg.finalRatio.toFixed(2);
+
+        let is2S = (state.cfg.bike === 'ninja2t');
+        let cyl = (state.cfg.bike === 'r25' || state.cfg.bike === 'cbr') ? 2 : 1;
+        let baseCC = (Math.PI * Math.pow(state.cfg.bore/2, 2) * state.cfg.stroke * cyl) / 1000;
+        
+        let baseWeight = 110;
+        if (state.cfg.bike === 'satria') baseWeight = 105;
+        if (state.cfg.bike === 'bebek130') baseWeight = 92;
+        if (state.cfg.bike === 'gsx') baseWeight = 131;
+        if (state.cfg.bike === 'r15') baseWeight = 142;
+        if (state.cfg.bike === 'r25') baseWeight = 166;
+        if (state.cfg.bike === 'cbr') baseWeight = 168;
+        if (state.cfg.bike === 'ninja2t') baseWeight = 134;
+        if (state.cfg.bike === 'herex') baseWeight = 112;
+        if (state.cfg.bike === 'ffa') baseWeight = 98;
+
+        if (state.cfg.body === 'carbon') baseWeight -= 8;
+        if (state.cfg.body === 'trondol') baseWeight -= 16;
+        if (state.cfg.body === 'rebah') baseWeight -= 25;
+
+        let cr = is2S ? (7.0 + (state.cfg.stroke * 0.04)) : (9.5 + (state.cfg.bore * 0.05));
+        let hpMult = is2S ? 0.22 : 0.15;
+        let hp = baseCC * hpMult + (state.cfg.valve * 4) + ((state.cfg.cam - 240) * 0.18) + (state.cfg.carbSize * 0.25);
+        if (state.cfg.fuel === 'turbo') hp *= 1.10;
+        if (state.cfg.fuel === 'bensol') hp *= 1.18;
+        if (state.cfg.fuel === 'methanol') hp *= 1.32;
+        if (state.cfg.ecu === 'aracer') hp *= 1.06;
+        if (state.cfg.exhaust === 'megaphone') hp *= 1.09;
+
+        let tq = hp * 0.62;
+        engineData = { cc: baseCC, cr: cr, weight: baseWeight, hp: hp, tq: tq, is2Stroke: is2S };
+
+        document.getElementById('calc-cc').innerText = baseCC.toFixed(1) + ' cc';
+        document.getElementById('calc-cr').innerText = cr.toFixed(1) + ' : 1';
+        document.getElementById('calc-weight').innerText = baseWeight + ' kg';
+        document.getElementById('calc-type').innerText = is2S ? '2-Tak 150cc' : (cyl > 1 ? `${cyl}-Cyl 4T` : 'Open FFA 4T');
+
+        // Hitung biaya part
+        let cost = 0;
+        if (state.cfg.bike !== state.installed.bike) cost += 6000000;
+        if (state.cfg.bore !== state.installed.bore || state.cfg.stroke !== state.installed.stroke) cost += 3000000;
+        if (state.cfg.valve !== state.installed.valve) cost += 2000000;
+        if (state.cfg.fuel !== state.installed.fuel) cost += 1500000;
+        if (state.cfg.ecu !== state.installed.ecu) cost += 2500000;
+
+        document.getElementById('price-engine').innerText = 'Rp ' + (state.cfg.bike !== state.installed.bike ? '6.000.000' : '0');
+        document.getElementById('price-bore').innerText = 'Rp ' + (state.cfg.bore !== state.installed.bore ? '3.000.000' : '0');
+        document.getElementById('price-head').innerText = 'Rp ' + (state.cfg.valve !== state.installed.valve ? '2.000.000' : '0');
+        document.getElementById('price-fuel').innerText = 'Rp ' + (state.cfg.fuel !== state.installed.fuel ? '1.500.000' : '0');
+        document.getElementById('price-ecu').innerText = 'Rp ' + (state.cfg.ecu !== state.installed.ecu ? '2.500.000' : '0');
+
+        updateHUD();
+    }
+
+    function updateHUD() {
+        document.getElementById('ui-money').innerText = 'Rp ' + state.money.toLocaleString('id-ID');
+        let currentTrack = document.getElementById('sel-track-len').value;
+        let best = state.bestETs[currentTrack] || 0;
+        document.getElementById('ui-best-et').innerText = best > 0 ? best.toFixed(3) + ' dtk' : '--.--- dtk';
+        document.getElementById('ui-cc').innerText = engineData.cc.toFixed(1) + ' cc';
+        document.getElementById('ui-cr').innerText = engineData.cr.toFixed(1) + ' : 1';
+    }
+
+    document.getElementById('btn-apply-parts').addEventListener('click', () => {
+        let cost = 0;
+        if (state.cfg.bike !== state.installed.bike) cost += 6000000;
+        if (state.cfg.bore !== state.installed.bore || state.cfg.stroke !== state.installed.stroke) cost += 3000000;
+        if (state.cfg.valve !== state.installed.valve) cost += 2000000;
+        if (state.cfg.fuel !== state.installed.fuel) cost += 1500000;
+        if (state.cfg.ecu !== state.installed.ecu) cost += 2500000;
+
+        if (state.money < cost) {
+            alert('Kas bengkel tidak cukup untuk membayar total upgrade part ini!');
+            return;
+        }
+
+        state.money -= cost;
+        state.installed = JSON.parse(JSON.stringify(state.cfg));
+        saveGame();
+        alert(`Berhasil! Suku cadang terpasang sempurna. Total dibayar: Rp ${cost.toLocaleString('id-ID')}`);
     });
-}
 
-// TAMPILKAN DATA
-function tampilkanData() {
-  let tabel = document.getElementById("tabel");
-  tabel.innerHTML = "";
+    // Tabs & Dyno
+    document.querySelectorAll('.ws-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.ws-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.ws-content').forEach(c => c.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(tab.dataset.tab).classList.add('active');
+        });
+    });
 
-  let hitung = {};
-  let totalSemua = 0;
+    document.getElementById('btn-run-dyno').addEventListener('click', () => {
+        recalculateEngine();
+        const canvas = document.getElementById('dynoCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#020408';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // HITUNG BERDASARKAN NAMA + KELAS
-  semuaData.forEach(d => {
-    let key = d[0] + "_" + d[1];
-    if (!hitung[key]) hitung[key] = 0;
-    hitung[key]++;
-  });
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 0; x < canvas.width; x++) {
+            let r = x / canvas.width;
+            let hpVal = engineData.hp * Math.sin(r * Math.PI) * (1 - Math.abs(r - 0.75));
+            let y = canvas.height - (hpVal / (engineData.hp * 1.15)) * canvas.height;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
 
-  semuaData.forEach(d => {
-    let key = d[0] + "_" + d[1];
-    let total = hitung[key];
-    totalSemua++;
+        document.getElementById('dyno-hp').innerText = engineData.hp.toFixed(1) + ' HP';
+        document.getElementById('dyno-tq').innerText = engineData.tq.toFixed(1) + ' Nm';
+        document.getElementById('dyno-rpm').innerText = (engineData.is2Stroke ? 14000 : 16000) + ' RPM';
+        let estET = (500 / (engineData.hp * 0.95)).toFixed(3);
+        document.getElementById('dyno-et').innerText = estET + ' s';
+    });
 
-    let merah = total >= 3 ? "danger" : "";
+    // --- AUDIO SINTESIS ---
+    let audioCtx = null;
+    let audioEnabled = true;
+    let osc = null, gainNode = null;
 
-    tabel.innerHTML += `
-      <tr class="${merah}">
-        <td>${d[0]}</td>
-        <td>${d[1]}</td>
-        <td>${d[2]}</td>
-        <td>${total}</td>
-      </tr>
-    `;
-  });
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            osc = audioCtx.createOscillator();
+            gainNode = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(90, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.state();
+    }
 
-  document.getElementById("total").innerText =
-    "Total Pelanggaran: " + totalSemua;
-}
+    function updateEngineSound(rpm, throttle) {
+        if (!audioEnabled || !audioCtx || !osc) return;
+        let freq = 50 + (rpm / 16000) * 350;
+        osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.05);
+        gainNode.gain.setTargetAtTime(throttle > 0 ? 0.16 * throttle : 0.02, audioCtx.currentTime, 0.05);
+    }
 
-  
-// SEARCH
-function filterData() {
-  let keyword = document.getElementById("search").value.toLowerCase();
+    document.getElementById('btn-audio').addEventListener('click', () => {
+        audioEnabled = !audioEnabled;
+        document.getElementById('btn-audio').innerText = audioEnabled ? '🔊 AUDIO: ON' : '🔇 AUDIO: OFF';
+        if (!audioEnabled && gainNode) gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+    });
 
-  let hasil = semuaData.filter(d =>
-    d[0].toLowerCase().includes(keyword)
-  );
+    // --- GAME LOOP & BALAPAN SINEMATIK ---
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
 
-  semuaData = hasil;
-  tampilkanData();
-}
+    let raceState = 'IDLE';
+    let trackLen = 500;
+    let player = { pos: 0, speed: 0, rpm: 1500, gear: 0, throttle: 0, brake: false, wheelie: false, distance: 0, et: 0, startTime: 0 };
+    let opponent = { pos: 0, speed: 0, finished: false };
+    
+    let oppConfigs = [
+        { name: 'Satria FU Standar', speed: 138, accel: 0.85 },
+        { name: 'Bebek 130cc TU', speed: 155, accel: 0.95 },
+        { name: 'Ninja 150 RR 2T', speed: 182, accel: 1.15 },
+        { name: 'Herex Tiger Trondol', speed: 165, accel: 1.0 },
+        { name: 'Sport Fairing R25', speed: 198, accel: 1.25 },
+        { name: 'Monster FFA 450cc', speed: 225, accel: 1.5 }
+    ];
+    let selectedOppIndex = 0;
+    let isSoloTest = false;
 
-// AUTO REFRESH
-ambilData();
-setInterval(ambilData, 3000);
+    document.querySelectorAll('.opp-btn').forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.opp-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedOppIndex = parseInt(btn.dataset.opp);
+        });
+    });
+
+    document.getElementById('sel-track-len').addEventListener('change', (e) => {
+        trackLen = parseInt(e.target.value);
+        updateHUD();
+    });
+
+    // Keyboard controls
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'KeyW') { player.throttle = 1; document.getElementById('ctrl-gas').classList.add('active'); }
+        if (e.code === 'KeyS') { player.brake = true; document.getElementById('ctrl-brake').classList.add('active'); }
+        if (e.code === 'Space') { player.wheelie = true; document.getElementById('ctrl-wheelie').classList.add('active'); e.preventDefault(); }
+        if (e.code === 'KeyE') shiftGear(1);
+        if (e.code === 'KeyQ') shiftGear(-1);
+    });
+    window.addEventListener('keyup', (e) => {
+        if (e.code === 'KeyW') { player.throttle = 0; document.getElementById('ctrl-gas').classList.remove('active'); }
+        if (e.code === 'KeyS') { player.brake = false; document.getElementById('ctrl-brake').classList.remove('active'); }
+        if (e.code === 'Space') { player.wheelie = false; document.getElementById('ctrl-wheelie').classList.remove('active'); }
+    });
+
+    function shiftGear(dir) {
+        if (player.gear === 0 && dir > 0) player.gear = 1;
+        else if (player.gear > 0 && dir > 0 && player.gear < 6) player.gear++;
+        else if (player.gear > 1 && dir < 0) player.gear--;
+        else if (player.gear === 1 && dir < 0) player.gear = 0;
+    }
+
+    document.getElementById('ctrl-gas').addEventListener('mousedown', () => player.throttle = 1);
+    document.getElementById('ctrl-gas').addEventListener('mouseup', () => player.throttle = 0);
+    document.getElementById('ctrl-brake').addEventListener('mousedown', () => player.brake = true);
+    document.getElementById('ctrl-brake').addEventListener('mouseup', () => player.brake = false);
+    document.getElementById('ctrl-wheelie').addEventListener('mousedown', () => player.wheelie = true);
+    document.getElementById('ctrl-wheelie').addEventListener('mouseup', () => player.wheelie = false);
+    document.getElementById('ctrl-shift-up').addEventListener('click', () => shiftGear(1));
+    document.getElementById('ctrl-shift-down').addEventListener('click', () => shiftGear(-1));
+
+    document.getElementById('btn-start-race').addEventListener('click', () => startRaceSequence(false));
+    document.getElementById('btn-solo-test').addEventListener('click', () => startRaceSequence(true));
+
+    function startRaceSequence(solo) {
+        initAudio();
+        isSoloTest = solo;
+        trackLen = parseInt(document.getElementById('sel-track-len').value);
+        raceState = 'COUNTDOWN';
+        document.getElementById('btn-start-race').style.display = 'none';
+        document.getElementById('btn-solo-test').style.display = 'none';
+        document.getElementById('btn-reset-race').style.display = 'inline-block';
+        document.getElementById('start-tree').style.display = 'flex';
+
+        player = { pos: 0, speed: 0, rpm: 1500, gear: 0, throttle: 0, brake: false, wheelie: false, distance: 0, et: 0, startTime: 0 };
+        opponent = { pos: 0, speed: 0, finished: false };
+
+        document.getElementById('race-banner').innerText = 'SIAP... PERHATIKAN LAMPU CHRISTMAS TREE!';
+
+        setTimeout(() => document.getElementById('bulb-pre').classList.add('on'), 500);
+        setTimeout(() => document.getElementById('bulb-1').classList.add('on'), 1400);
+        setTimeout(() => document.getElementById('bulb-2').classList.add('on'), 2200);
+        setTimeout(() => document.getElementById('bulb-3').classList.add('on'), 3000);
+        setTimeout(() => {
+            document.getElementById('bulb-go').classList.add('on');
+            raceState = isSoloTest ? 'SOLO_TEST' : 'RACING';
+            player.startTime = performance.now();
+            document.getElementById('race-banner').innerText = 'GAS POL! TARIK SAMPAI GARIS FINIS!';
+        }, 3800);
+    }
+
+    document.getElementById('btn-reset-race').addEventListener('click', resetRace);
+
+    function resetRace() {
+        raceState = 'IDLE';
+        document.getElementById('start-tree').style.display = 'none';
+        document.querySelectorAll('.bulb').forEach(b => b.classList.remove('on'));
+        document.getElementById('btn-start-race').style.display = 'inline-block';
+        document.getElementById('btn-solo-test').style.display = 'inline-block';
+        document.getElementById('btn-reset-race').style.display = 'none';
+        document.getElementById('race-banner').innerText = 'BENGKEL SIAP. PILIH LAWAN & MULAI BALAP.';
+    }
+
+    let cameraX = 0;
+
+    function gameLoop() {
+        updatePhysics();
+        renderCinematicCanvas();
+        requestAnimationFrame(gameLoop);
+    }
+
+    function updatePhysics() {
+        if (raceState === 'RACING' || raceState === 'SOLO_TEST') {
+            let dt = 0.016;
+            let gearRatios = [0, 2.8, 2.0, 1.5, 1.2, 1.0, 0.88];
+            let currentRatio = player.gear > 0 ? gearRatios[player.gear] * state.cfg.finalRatio : 1;
+
+            if (player.gear === 0) {
+                player.rpm += (player.throttle * 7000 - 400) * dt;
+            } else {
+                let targetRpm = (player.speed * 38 * currentRatio);
+                player.rpm += (targetRpm - player.rpm) * 0.12 + (player.throttle * 4500 * dt);
+            }
+            if (player.rpm > 16500) player.rpm = 16500;
+            if (player.rpm < 1200) player.rpm = 1200;
+
+            updateEngineSound(player.rpm, player.throttle);
+
+            if (player.gear > 0 && player.throttle > 0) {
+                let thrust = (engineData.hp * 20 * player.throttle) / currentRatio;
+                let drag = 0.5 * 1.225 * 0.4 * Math.pow(player.speed / 3.6, 2);
+                let accel = (thrust - drag) / engineData.weight;
+                player.speed += accel * dt * 3.6;
+            } else {
+                player.speed = Math.max(0, player.speed - 9 * dt);
+            }
+
+            if (player.brake) player.speed = Math.max(0, player.speed - 40 * dt);
+
+            let distInc = (player.speed / 3.6) * dt;
+            player.distance += distInc;
+            cameraX = player.distance;
+            player.et = (performance.now() - player.startTime) / 1000;
+
+            if (!isSoloTest && !opponent.finished) {
+                let oppTarget = oppConfigs[selectedOppIndex].speed;
+                if (opponent.speed < oppTarget) opponent.speed += oppConfigs[selectedOppIndex].accel * dt * 28;
+                opponent.pos += (opponent.speed / 3.6) * dt;
+                if (opponent.pos >= trackLen) opponent.finished = true;
+            }
+
+            if (player.distance >= trackLen) {
+                raceState = 'FINISHED';
+                let bet = parseInt(document.getElementById('bet-amount').value);
+                let won = isSoloTest || (opponent.finished ? player.et < 99 : true);
+
+                if (!state.bestETs[trackLen] || player.et < state.bestETs[trackLen]) {
+                    state.bestETs[trackLen] = player.et;
+                }
+
+                if (!isSoloTest) {
+                    if (won) {
+                        state.money += bet;
+                        document.getElementById('race-banner').innerText = `🏆 MENANG! ET: ${player.et.toFixed(3)}s. Hadiah: Rp ${bet.toLocaleString('id-ID')}`;
+                    } else {
+                        state.money = Math.max(0, state.money - bet);
+                        document.getElementById('race-banner').innerText = `💥 KALAH! ET: ${player.et.toFixed(3)}s. Kehilangan Rp ${bet.toLocaleString('id-ID')}`;
+                    }
+                } else {
+                    document.getElementById('race-banner').innerText = `🛠️ SETTING JALAN SELESAI! Waktu Tempuh: ${player.et.toFixed(3)}s.`;
+                }
+                saveGame();
+            }
+
+            document.getElementById('tel-rpm').innerText = Math.round(player.rpm).toLocaleString();
+            document.getElementById('tel-rpm-bar').style.width = Math.min(100, (player.rpm / 16500) * 100) + '%';
+            document.getElementById('tel-speed').innerHTML = player.speed.toFixed(1) + ' <small>km/j</small>';
+            document.getElementById('tel-dist').innerText = `Jarak: ${player.distance.toFixed(1)} / ${trackLen}.0 m`;
+            document.getElementById('tel-gear').innerText = player.gear === 0 ? 'N' : player.gear;
+            document.getElementById('gas-state').innerText = Math.round(player.throttle * 100) + '%';
+        }
+    }
+
+    function renderCinematicCanvas() {
+        ctx.fillStyle = '#020408';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Bintang di Langit Malam
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < 40; i++) {
+            let bx = (i * 35 - cameraX * 0.08) % canvas.width;
+            if (bx < 0) bx += canvas.width;
+            ctx.fillRect(bx, (i * 11) % 110, 2, 2);
+        }
+
+        // Jalan Aspal Malam (Perspektif 2.5D)
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height);
+        ctx.lineTo(canvas.width * 0.22, canvas.height * 0.42);
+        ctx.lineTo(canvas.width * 0.78, canvas.height * 0.42);
+        ctx.lineTo(canvas.width, canvas.height);
+        ctx.fill();
+
+        // Garis Tengah Jalan Bergerak
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        let lineOffset = (cameraX * 18) % 45;
+        for (let y = canvas.height * 0.42; y < canvas.height; y += 28) {
+            let actualY = y + lineOffset;
+            if (actualY > canvas.height) continue;
+            let scale = (actualY - canvas.height * 0.42) / (canvas.height * 0.58);
+            let cx = canvas.width / 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 4 * scale, actualY);
+            ctx.lineTo(cx + 4 * scale, actualY);
+            ctx.stroke();
+        }
+
+        // Penonton & Suasana Malam di Pinggir Jalan
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(30, canvas.height * 0.45, 8, 14);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(canvas.width - 38, canvas.height * 0.45, 8, 14);
+
+        // Motor Player
+        let pScreenX = canvas.width * 0.36;
+        let pScreenY = canvas.height * 0.76;
+        
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(pScreenX - 16, pScreenY - 26, 32, 48);
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(pScreenX - 20, pScreenY + 16, 9, 16);
+        ctx.fillRect(pScreenX + 11, pScreenY + 16, 9, 16);
+        
+        // Joki & Helm
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(pScreenX, pScreenY - 34, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Motor Lawan
+        if (!isSoloTest) {
+            let oppScreenX = canvas.width * 0.64 + (opponent.pos - player.distance) * 2.2;
+            let oppScreenY = canvas.height * 0.76 - (opponent.pos - player.distance) * 0.1;
+            if (oppScreenX > 0 && oppScreenX < canvas.width) {
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(oppScreenX - 14, oppScreenY - 24, 28, 42);
+            }
+        }
+    }
+
+    // Load initial
+    loadGame();
+    gameLoop();
 </script>
 
 </body>
